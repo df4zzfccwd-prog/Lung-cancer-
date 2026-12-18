@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lung Cancer Lecture Review</title>
+<meta name="description" content="Self-test review page for a lung cancer lecture (REST 311), with cell types, staging, treatment, RT role, and a quiz with hint bulbs and a retry loop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f5f0; --surface:#ffffff; --ink:#1d2430; --muted:#5b6472; --line:#e3e0d8;
+  --accent:#0f6b5c; --accent-soft:#dff1ec; --warn:#9a5b00; --warn-soft:#fbf0dc;
+  --bad:#a4262c; --bad-soft:#f9e3e4; --good:#2d6a2d; --good-soft:#e2f2e2; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121614; --surface:#1b211e; --ink:#e7ece9; --muted:#9aa6a0; --line:#2b3430;
+    --accent:#5fc7b3; --accent-soft:#1d3b35; --warn:#e8b25c; --warn-soft:#3a2f1a;
+    --bad:#ff8a8f; --bad-soft:#3d1f22; --good:#8fd08f; --good-soft:#1f3a1f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121614; --surface:#1b211e; --ink:#e7ece9; --muted:#9aa6a0; --line:#2b3430;
+  --accent:#5fc7b3; --accent-soft:#1d3b35; --warn:#e8b25c; --warn-soft:#3a2f1a;
+  --bad:#ff8a8f; --bad-soft:#3d1f22; --good:#8fd08f; --good-soft:#1f3a1f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.7;font-size:16px}
+.wrap{max-width:960px;margin:0 auto;padding:32px 18px 72px}
+header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}
+.tag{display:inline-block;background:var(--accent-soft);color:var(--accent);padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600}
+h1{font-size:30px;margin:12px 0 6px;line-height:1.3;text-wrap:balance}
+.sub{color:var(--muted);margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+nav a{color:var(--accent);text-decoration:none;background:var(--surface);border:1px solid var(--line);padding:6px 12px;border-radius:8px;font-size:14px}
+section{margin-top:34px}
+h2{font-size:22px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:var(--accent);color:var(--bg);border-radius:8px;min-width:36px;height:34px;display:inline-grid;place-items:center;font-size:15px;padding:0 6px}
+h3{font-size:17px;margin:18px 0 6px;color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+ul{padding-inline-start:22px;margin:6px 0}
+li{margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.mini .big{font-size:24px;font-weight:700;color:var(--accent)}
+.src{font-size:12.5px;color:var(--muted)}
+.warn{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:10px;padding:14px 16px;margin:14px 0}
+.warn b{color:var(--warn)}
+.ok{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin:14px 0}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14.5px;display:block;overflow-x:auto}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{background:var(--accent-soft);color:var(--accent);font-weight:600}
+tr:last-child td{border-bottom:none}
+
+/* quiz */
+.quiz-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.score{font-weight:600;color:var(--accent)}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.qtop{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.qtext{font-weight:600;margin:0 0 10px;flex:1}
+.bulb{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;width:40px;height:40px;font-size:18px;cursor:pointer;flex:none}
+.bulb:disabled{opacity:.4;cursor:not-allowed}
+.bulb[aria-expanded="true"]{background:var(--warn-soft);border-color:var(--warn)}
+.opts{display:grid;gap:8px}
+.opt{text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);cursor:pointer;font:inherit}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.correct{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.feedback{margin-top:10px;font-weight:600}
+.feedback.good{color:var(--good)}
+.feedback.bad{color:var(--bad)}
+.hint{margin-top:10px;background:var(--warn-soft);border-radius:10px;padding:12px 14px;font-size:15px}
+.btn{background:var(--accent);color:var(--bg);border:none;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--accent);border:1px solid var(--accent)}
+.result{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="tag">REST 311 · Respiratory Therapy</span>
+  <h1>Lung Cancer Lecture Review</h1>
+  <p class="sub">Classification, risk factors, clinical features, diagnosis, TNM staging, treatment, and the respiratory therapist role. Sources: Des Jardins 8th ed. (Ch. 26) and Egan's 13th ed. (Ch. 32). Slide-only content is flagged.</p>
+  <nav>
+    <a href="#types">Cell types</a>
+    <a href="#risk">Risk factors</a>
+    <a href="#pathology">Pathology</a>
+    <a href="#clinic">Clinical</a>
+    <a href="#dx">Diagnosis</a>
+    <a href="#tnm">TNM</a>
+    <a href="#tx">Treatment</a>
+    <a href="#rt">RT role</a>
+    <a href="#quiz">Quiz</a>
+  </nav>
+</header>
+
+<section id="types">
+  <h2><span class="n">01</span>Cell Types and Classification</h2>
+  <div class="grid">
+    <div class="mini"><div class="big">~85%</div>Non-small cell lung cancer (NSCLC)<div class="src">Des Jardins</div></div>
+    <div class="mini"><div class="big">13%</div>Small cell lung cancer (SCLC)<div class="src">Egan's. Des Jardins says 10–15%, and its intro says 15–20%.</div></div>
+    <div class="mini"><div class="big">40%+</div>Adenocarcinoma, the most common type<div class="src">Egan's</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <table>
+      <tr><th>Type</th><th>Location</th><th>Key features</th><th>Spread</th><th>Smoking link</th></tr>
+      <tr><td>Squamous cell carcinoma</td><td>Central, near large bronchi</td><td>Cytokeratin and intercellular bridges</td><td>Late, mostly to hilar nodes</td><td>Strong</td></tr>
+      <tr><td>Adenocarcinoma</td><td>Peripheral</td><td>Glandular structures, mucus production</td><td>Early</td><td>Weakest; most common in never-smokers</td></tr>
+      <tr><td>Large cell carcinoma</td><td>Peripheral or central</td><td>Large undifferentiated cells</td><td>Rapid and widespread</td><td>Not specified</td></tr>
+      <tr><td>Small cell carcinoma</td><td>Central, near hilum</td><td>Small cells, oat-shaped, nuclear molding</td><td>Very early</td><td>Strongest, with squamous</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Large cell: diagnosis by exclusion</h3>
+    <p>Large cell carcinoma is diagnosed when no features of adenocarcinoma, squamous cell carcinoma, or small cell carcinoma are found. Egan's notes that it shows no definitive squamous or glandular differentiation.</p>
+    <p class="src">Egan's, Table 32.1 and p. 641</p>
+  </div>
+  <div class="card">
+    <h3>Other lung tumors</h3>
+    <ul>
+      <li><b>Carcinoid:</b> 1–2% of lung cancers. Typical carcinoids grow slowly; atypical ones grow faster and spread more.</li>
+      <li><b>Metastatic tumors:</b> cancer from another organ (breast, kidney, pancreas) that spreads to the lung. It is treated based on its original site.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="risk">
+  <h2><span class="n">02</span>Risk Factors</h2>
+  <div class="card">
+    <ul>
+      <li><b>Tobacco:</b> the most common cause. Risk rises with pack-years. Heavy smokers have about 64 times the risk. Menthol increases risk. Cigar and pipe smoking are nearly as risky.</li>
+      <li><b>Secondhand smoke:</b> raises risk, but less than active smoking. It causes thousands of deaths a year.</li>
+      <li><b>Radon:</b> the second leading cause, and the leading cause among never-smokers. It concentrates indoors.</li>
+      <li><b>Occupational exposures:</b> asbestos, arsenic, nickel, chromium, cadmium, silica, diesel exhaust, and chloromethyl ethers.</li>
+      <li><b>Other:</b> chest radiation, family history, COPD, air pollution, biomass fuel smoke, and genetic susceptibility.</li>
+      <li><b>Sex:</b> women have a higher baseline risk and greater susceptibility to tobacco effects (Egan's).</li>
+      <li><b>Diet:</b> fruits and vegetables lower risk. High fat intake may raise it. Vitamin A, E, or beta-carotene supplements do not lower risk.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="pathology">
+  <h2><span class="n">03</span>Pathophysiology</h2>
+  <div class="card">
+    <h3>Benign vs. malignant</h3>
+    <ul>
+      <li><b>Benign:</b> well-differentiated, grows slowly, encapsulated, does not invade or metastasize. Harmful only if it obstructs a vital structure.</li>
+      <li><b>Malignant:</b> poorly differentiated, grows fast and disorganized, invades nearby tissue, and metastasizes.</li>
+    </ul>
+    <h3>Why malignant tumors cavitate</h3>
+    <p>Malignant tumors grow faster than they can be nourished. Central cells lose their blood and nutrient supply, which leads to necrosis, ulceration, and cavity formation. Squamous tumors cavitate in roughly 10–20% of cases.</p>
+  </div>
+  <div class="card">
+    <h3>Structural changes in the lung</h3>
+    <ul>
+      <li>Inflammation, swelling, and destruction of airways and alveoli.</li>
+      <li>Excess mucus and mucus plugging.</li>
+      <li>Airway obstruction from blood, mucus, or tumor.</li>
+      <li>Atelectasis (collapse) and alveolar consolidation (fluid or cells fill alveoli).</li>
+      <li>Cavity formation and pleural effusion when the tumor invades the pleura.</li>
+      <li>Hemoptysis, caused by erosion of blood vessels around the tumor.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Carcinogenesis and driver mutations</h3>
+    <ul>
+      <li>Carcinogens in smoke cause genetic damage. Genes controlling growth, apoptosis, angiogenesis, and immune regulation are affected.</li>
+      <li>Driver mutations, such as EGFR and ALK changes, drive growth. About 25% of adenocarcinomas carry an EGFR or EML4-ALK alteration (Egan's).</li>
+      <li>EGFR inhibitors (erlotinib, gefitinib, afatinib) and ALK inhibitors (crizotinib, alectinib) target these mutations.</li>
+    </ul>
+    <p class="src">Hyperplasia to dysplasia to carcinoma in situ to invasion, and the immune checkpoint (PD-1/PD-L1) concept, come from the slides and are not found in the texts reviewed.</p>
+  </div>
+</section>
+
+<section id="clinic">
+  <h2><span class="n">04</span>Clinical Features</h2>
+  <div class="card">
+    <h3>Common symptoms</h3>
+    <ul>
+      <li>Progressive cough, often with bloody or rust-colored sputum.</li>
+      <li>Chest pain that worsens with deep breathing, coughing, or laughing.</li>
+      <li>Hoarseness, poor appetite, weight loss, dyspnea, fatigue.</li>
+      <li>Recurrent bronchial infections or pneumonia, and new wheezing.</li>
+    </ul>
+    <p class="src">Des Jardins. Egan's says only 15% of patients have no symptoms at diagnosis.</p>
+  </div>
+  <div class="card">
+    <h3>Local and distant effects</h3>
+    <table>
+      <tr><th>Syndrome</th><th>Cause</th><th>Features</th></tr>
+      <tr><td>Horner syndrome</td><td>Apical tumor compresses sympathetic nerves</td><td>Ptosis, miosis, anhidrosis, enophthalmos</td></tr>
+      <tr><td>Pancoast syndrome</td><td>Apical tumor compresses brachial plexus</td><td>Shoulder and arm pain, ulnar distribution</td></tr>
+      <tr><td>Superior vena cava syndrome</td><td>Compression of the SVC</td><td>Swelling of face, neck, arms, upper chest; headache, dizziness</td></tr>
+      <tr><td>Recurrent laryngeal nerve palsy</td><td>Nodes or tumor press the nerve</td><td>Hoarseness</td></tr>
+      <tr><td>Phrenic nerve palsy</td><td>Nerve paralysis</td><td>Elevated hemidiaphragm, dyspnea</td></tr>
+      <tr><td>Distant metastasis</td><td>Brain, bone, liver, adrenal glands</td><td>Headache, seizures, bone pain, jaundice</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Paraneoplastic syndromes</h3>
+    <p>These occur away from the tumor. They have two causes: hormones or proteins the tumor secretes, and immune cross-reactivity.</p>
+    <table>
+      <tr><th>Category</th><th>Syndrome</th><th>Explanation</th></tr>
+      <tr><td>Hormone secretion</td><td>Ectopic Cushing syndrome</td><td>Tumor secretes ACTH</td></tr>
+      <tr><td>Hormone secretion</td><td>Hypercalcemia of malignancy</td><td>PTH or a PTH-like substance raises blood calcium</td></tr>
+      <tr><td>Hormone secretion</td><td>SIADH</td><td>Excess ADH causes hyponatremia</td></tr>
+      <tr><td>Immune</td><td>Limbic encephalitis, cerebellar degeneration, Lambert-Eaton syndrome</td><td>Antibodies or immune response cross-react with normal tissue</td></tr>
+      <tr><td>Skeletal and skin</td><td>Digital clubbing, hypertrophic pulmonary osteoarthropathy</td><td>Finger clubbing and bone growth</td></tr>
+      <tr><td>Hematologic</td><td>Blood clots, coagulation disorders</td><td>Thrombosis</td></tr>
+      <tr><td>Systemic</td><td>Anorexia, cachexia, weight loss</td><td>Cachexia linked to tumor necrosis factor</td></tr>
+    </table>
+    <p class="src">The slides link specific syndromes to specific cell types. Those links were not found in the texts reviewed.</p>
+  </div>
+</section>
+
+<section id="dx">
+  <h2><span class="n">05</span>Diagnosis</h2>
+  <div class="card">
+    <ol>
+      <li><b>Imaging:</b> chest x-ray first, then CT for size, shape, location, and lymph nodes.</li>
+      <li><b>Staging imaging:</b> PET-CT for nodes and distant spread. MRI for brain or spine. Bone scan only when bone pain is present.</li>
+      <li><b>Tissue:</b> bronchoscopy with biopsy, brushing, or washing. EBUS for mediastinal nodes. Navigational bronchoscopy for distant lesions. Thoracentesis for pleural fluid. Mediastinoscopy or VATS if needed.</li>
+      <li><b>Confirmation:</b> microscopic examination of tissue is the definitive diagnosis.</li>
+      <li><b>Molecular testing:</b> identifies targetable mutations (EGFR, ALK, and others). PD-L1 and NGS are from the slides.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>Low-dose CT screening</h3>
+    <p>Egan's notes that USPSTF gives a Grade B recommendation for LDCT screening in high-risk patients. The exact age range, pack-year threshold, and mortality figure on the slide were not found in the texts reviewed.</p>
+  </div>
+</section>
+
+<section id="tnm">
+  <h2><span class="n">06</span>TNM Staging</h2>
+  <div class="card">
+    <table>
+      <tr><th>Letter</th><th>Meaning</th><th>Key criteria (Des Jardins, AJCC)</th></tr>
+      <tr><td>T</td><td>Primary tumor</td><td>T1: up to 3 cm. T2: over 3 to 7 cm, or invades main bronchus or visceral pleura. T3: over 7 cm, or invades chest wall, diaphragm, or pericardium. T4: invades mediastinum, heart, great vessels, trachea, esophagus, or spine</td></tr>
+      <tr><td>N</td><td>Lymph nodes</td><td>N1: hilar nodes, same side. N2: mediastinal or subcarinal nodes, same side. N3: contralateral mediastinal or hilar nodes, or supraclavicular nodes</td></tr>
+      <tr><td>M</td><td>Metastasis</td><td>M1a: other lung, malignant pleural or pericardial effusion. M1b: distant nodes or organs</td></tr>
+    </table>
+    <div class="warn"><b>Watch out:</b> the slides use IASLC 9th edition, which subdivides N2 (N2a, N2b) and M1 (M1a, M1b, M1c). The textbook uses the AJCC version. Confirm which one your instructor uses.</div>
+  </div>
+  <div class="card">
+    <h3>Stage grouping</h3>
+    <ul>
+      <li>Stages run from 0 to IV. Lower stage means better prognosis.</li>
+      <li>Stage 0 is carcinoma in situ (Tis), with no nodal or distant spread.</li>
+      <li>Positive mediastinal nodes mean at least stage III. Malignant pleural effusion or distant spread to brain or bone means stage IV (Egan's).</li>
+      <li>Staging determines the treatment and affects survival. Under-staging leads to surgery that cannot cure. Over-staging denies a potentially curative operation.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>SCLC staging</h3>
+    <p><b>Limited stage</b> is confined to one side of the chest and can be covered by one radiation field. <b>Extensive stage</b> has spread beyond that. Limited vs. extensive still guides treatment.</p>
+  </div>
+</section>
+
+<section id="tx">
+  <h2><span class="n">07</span>Treatment</h2>
+  <div class="card">
+    <h3>NSCLC</h3>
+    <ul>
+      <li><b>Surgery:</b> the best chance for cure in early stage. Options: pneumonectomy, lobectomy (standard), segmentectomy or wedge resection, sleeve resection, VATS.</li>
+      <li><b>Radiofrequency ablation:</b> for small tumors near the lung edge.</li>
+      <li><b>Radiation:</b> EBRT most common, usually 5 days a week for 5–7 weeks. 3D-CRT and IMRT reduce dose to normal tissue. SBRT gives high doses in 1–5 sessions for early tumors when surgery is not an option.</li>
+      <li><b>Chemotherapy:</b> before surgery (to shrink), after surgery (adjuvant), with radiation, or as primary therapy. Usually two drugs, such as cisplatin or carboplatin plus another.</li>
+      <li><b>Targeted therapy:</b> EGFR inhibitors, ALK inhibitors, BRAF inhibitors (dabrafenib with trametinib), and angiogenesis inhibitors (bevacizumab, ramucirumab).</li>
+      <li><b>Advanced disease:</b> targeted therapy if a driver mutation is present, otherwise chemotherapy. Palliative care should be introduced early.</li>
+    </ul>
+    <p class="src">Immunotherapy and specific later-line agents on the slides were not found in the texts reviewed.</p>
+  </div>
+  <div class="card">
+    <h3>SCLC</h3>
+    <ul>
+      <li><b>Limited:</b> etoposide plus platinum with concurrent hyperfractionated radiation. Prophylactic brain radiation for complete responders.</li>
+      <li><b>Extensive:</b> chemotherapy, often with immune checkpoint inhibitors (Egan's). Chemotherapy cycles last 3–4 weeks, usually 4–6 cycles.</li>
+      <li><b>Surgery:</b> rare. A lobectomy is preferred if it is done.</li>
+      <li><b>Prognosis:</b> SCLC responds well at first but usually relapses within about 2 years. Untreated survival is 1–3 months.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Surgical risk: pulmonary function</h3>
+    <table>
+      <tr><th>Predicted postoperative FEV1 and DLCO</th><th>Risk</th><th>Next step</th></tr>
+      <tr><td>Above 60%</td><td>Low</td><td>Resection is safe, even pneumonectomy</td></tr>
+      <tr><td>30% to 60%</td><td>Moderate</td><td>Exercise testing (stair climb, shuttle walk, 6-minute walk)</td></tr>
+      <tr><td>Below 30%</td><td>High</td><td>Conventional surgery not advised if VO2max is below 10 mL/kg/min</td></tr>
+    </table>
+    <p class="src">Predicted postoperative value = preoperative % predicted × (1 − resected segments ÷ 19). Lobectomy: 10–15% loss of function. Pneumonectomy: 30–35% loss (Egan's).</p>
+  </div>
+</section>
+
+<section id="rt">
+  <h2><span class="n">08</span>The Respiratory Therapist's Role</h2>
+  <div class="grid">
+    <div class="mini"><b>Prevention</b><p>Identify risk factors and counsel smokers to quit.</p></div>
+    <div class="mini"><b>Pre-surgery</b><p>Perform spirometry, DLCO, and exercise testing.</p></div>
+    <div class="mini"><b>Procedures</b><p>Support bronchoscopy, EBUS, and PFT labs.</p></div>
+    <div class="mini"><b>Rehabilitation</b><p>Pulmonary rehab, oxygen management, inhaler technique.</p></div>
+    <div class="mini"><b>Palliation</b><p>Symptom relief, radiation for bone pain or hemoptysis, stenting for obstruction, and early palliative care.</p></div>
+    <div class="mini"><b>Support</b><p>Psychological support and advance care planning.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <p class="src">Egan's describes these roles. Airway clearance, lung expansion, and mechanical ventilation protocols on the slides were not verified against the texts reviewed.</p>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2><span class="n">09</span>Self-Test</h2>
+  <div class="ok">Answer each question. Tap the 💡 bulb after answering to see a short explanation. Wrong answers are collected and retested at the end.</div>
+  <div class="quiz-head">
+    <div class="score" id="score">Score: 0 / 0</div>
+    <button class="btn ghost" id="resetBtn" type="button">Restart</button>
+  </div>
+  <div id="quiz"></div>
+  <div id="result"></div>
+</section>
+
+<footer>
+  Built from Des Jardins Ch. 26 and Egan's Ch. 32. Slide-only content is marked for verification.
+</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {q:"Which lung cancer type is the most common in people who have never smoked?", o:["Squamous cell carcinoma","Adenocarcinoma","Small cell carcinoma","Large cell carcinoma"], a:1, tip:"Adenocarcinoma has the weakest link to smoking, so it is the most common type in never-smokers."},
+  {q:"Which two types have the strongest association with smoking?", o:["Adenocarcinoma and large cell","Squamous and adenocarcinoma","Small cell and squamous","Carcinoid and small cell"], a:2, tip:"Egan's lists small cell and squamous as the types most strongly linked to smoking."},
+  {q:"What is the second leading cause of lung cancer in the US, and the leading cause in never-smokers?", o:["Asbestos","Radon","Diesel exhaust","Secondhand smoke"], a:1, tip:"Radon is a natural radioactive gas that concentrates indoors."},
+  {q:"Roughly how much higher is the lung cancer risk for heavy smokers?", o:["2 times","10 times","64 times","100 times"], a:2, tip:"Des Jardins states heavy smokers are about 64 times more likely to develop lung cancer."},
+  {q:"Why do malignant tumors develop necrosis and cavities?", o:["They grow faster than their blood and nutrient supply can keep up","They are encapsulated","They have well-differentiated cells","They only grow slowly"], a:0, tip:"Rapid growth outstrips nutrition, so central cells die and the tissue breaks down into cavities."},
+  {q:"Which feature identifies squamous cell carcinoma under the microscope?", o:["Glandular structures","Cytokeratin and intercellular bridges","Nuclear molding","Very small oat-shaped cells"], a:1, tip:"Cytokeratin and intercellular bridges are the squamous markers listed in Egan's."},
+  {q:"Large cell carcinoma is diagnosed by what method?", o:["Imaging alone","Exclusion of other types","Sputum volume","Blood test"], a:1, tip:"It is a diagnosis of exclusion: when no adenocarcinoma, squamous, or small cell features are found."},
+  {q:"Which triad is Horner syndrome?", o:["Ptosis, miosis, anhidrosis","Stridor, cyanosis, clubbing","Edema, dyspnea, hemoptysis","Tremor, ataxia, nystagmus"], a:0, tip:"Horner syndrome: drooping eyelid, small pupil, and no sweating on the same side of the face."},
+  {q:"Superior vena cava syndrome typically causes what?", o:["Swelling of the face, neck, and arms","Stridor only","Bradycardia","Low blood pressure"], a:0, tip:"Blocked venous return from the upper body causes facial, neck, and arm swelling, and a ruddy color."},
+  {q:"Which paraneoplastic syndrome results from excess ADH?", o:["SIADH with hyponatremia","Cushing syndrome","Hypercalcemia","Clubbing"], a:0, tip:"Excess ADH causes SIADH, which lowers blood sodium."},
+  {q:"Which paraneoplastic finding is caused by PTH or a PTH-like substance?", o:["Hypercalcemia","Hyponatremia","Hypokalemia","Hypoglycemia"], a:0, tip:"PTH or PTH-like substances raise blood calcium."},
+  {q:"Which mechanism causes paraneoplastic neurologic syndromes?", o:["Immune cross-reactivity with normal tissue","Direct spread of tumor into the brain","Bleeding into the brain","Radiation damage"], a:0, tip:"The immune response against tumor antigens can cross-react with normal nerve tissue."},
+  {q:"Under TNM, what defines T1?", o:["Tumor up to 3 cm","Tumor over 7 cm","Invasion of the trachea","Distant metastasis"], a:0, tip:"T1 means the tumor is no larger than 3 cm and does not reach the visceral pleura or main bronchi."},
+  {q:"Under TNM, what does N2 mean?", o:["Hilar nodes on the same side","Mediastinal nodes on the same side","Contralateral nodes","Supraclavicular nodes"], a:1, tip:"N2 is mediastinal or subcarinal lymph node involvement on the same side as the tumor."},
+  {q:"Which finding means M1a?", o:["Spread to the opposite lung or malignant pleural effusion","Spread to a single distant organ","No spread","Bone pain only"], a:0, tip:"M1a covers contralateral lung spread and malignant pleural or pericardial effusion."},
+  {q:"In TNM stage grouping, which direction means better prognosis?", o:["Higher stage","Lower stage","Larger tumor","More lymph nodes"], a:1, tip:"Stage 0 and I are least advanced and carry the best prognosis."},
+  {q:"What is the standard surgery for early-stage NSCLC?", o:["Pneumonectomy","Lobectomy","Wedge resection","Sleeve resection"], a:1, tip:"Lobectomy is the standard operation for early NSCLC, while segmentectomy or wedge is for smaller tumors."},
+  {q:"Which drug class targets EGFR mutations?", o:["EGFR inhibitors such as erlotinib","ALK inhibitors such as crizotinib","Bevacizumab","Cisplatin"], a:0, tip:"Erlotinib, gefitinib, and afatinib are EGFR inhibitors."},
+  {q:"Which regimen is used for limited-stage SCLC?", o:["Surgery alone","Platinum with etoposide plus concurrent radiation","Radiation alone","Bronchoscopy alone"], a:1, tip:"Limited-stage SCLC is treated with combined chemoradiation, usually platinum plus etoposide."},
+  {q:"A predicted postoperative FEV1 and DLCO above 60% means what risk?", o:["High","Moderate","Low","Unknown"], a:2, tip:"Above 60% is low risk for lung resection, per Egan's."},
+  {q:"What test is recommended when predicted postoperative values fall between 30% and 60%?", o:["Exercise testing","Chest x-ray only","Sputum culture","No further test"], a:0, tip:"Moderate-risk patients need exercise testing such as a stair climb or 6-minute walk test."},
+  {q:"Approximately how much lung function is lost after a pneumonectomy?", o:["10–15%","30–35%","50–60%","5%"], a:1, tip:"A lobectomy costs 10–15%, and a pneumonectomy costs 30–35%."},
+  {q:"What is the definitive diagnosis of lung cancer?", o:["Chest x-ray","CT scan","Microscopic examination of a tissue sample","Blood count"], a:2, tip:"Imaging suggests cancer, but a tissue biopsy confirms it."},
+  {q:"Which test is best for staging mediastinal lymph nodes without major surgery?", o:["EBUS","Bone scan","MRI of the knee","Spirometry"], a:0, tip:"EBUS lets you sample mediastinal nodes through the bronchoscope."},
+  {q:"When is a bone scan ordered for lung cancer?", o:["Always","Only when bone pain is present","Never","Only for SCLC"], a:1, tip:"PET usually detects bone spread, so bone scans are ordered mainly for bone pain."},
+  {q:"What is Tis in TNM?", o:["Carcinoma in situ, limited to the surface lining","Invasive tumor over 7 cm","Distant metastasis","Unknown tumor"], a:0, tip:"Tis is carcinoma in situ: cancer confined to the top layers of airway lining cells, which is stage 0."},
+  {q:"Which of these is a respiratory therapist's role in lung cancer care?", o:["Early identification of risk factors and smoking-cessation counseling","Prescribing chemotherapy","Reading biopsy slides","Performing lobectomies"], a:0, tip:"RTs often see patients first and can counsel smokers and identify risk early."},
+  {q:"Which group is most susceptible to the effects of tobacco according to Egan's?", o:["Women","Children under 5","Men over 90","Non-smokers only"], a:0, tip:"Egan's notes women have a higher baseline risk and greater susceptibility to tobacco effects."}
+];
+
+const state = QUESTIONS.map(() => ({ answered:false, correct:null, chosen:-1, hintOpen:false }));
+let activeIdx = QUESTIONS.map((_,i)=>i);
+
+function render(){
+  const root = document.getElementById('quiz');
+  root.innerHTML = '';
+  activeIdx.forEach(i=>{
+    const s = state[i];
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    card.innerHTML = `
+      <div class="qtop">
+        <p class="qtext">${i+1}. ${QUESTIONS[i].q}</p>
+        <button class="bulb" type="button" aria-label="Show explanation" aria-expanded="false" data-bulb="${i}" ${s.answered?'':'disabled'}>💡</button>
+      </div>
+      <div class="opts"></div>
+      <div class="feedback"></div>
+      <div class="hint" hidden></div>`;
+    const optsEl = card.querySelector('.opts');
+    QUESTIONS[i].o.forEach((text, j)=>{
+      const b = document.createElement('button');
+      b.type='button'; b.className='opt'; b.textContent=text;
+      if(s.answered) b.disabled = true;
+      if(s.answered && s.chosen===j){ b.classList.add(s.correct?'correct':'wrong'); }
+      b.addEventListener('click', ()=>answer(i,j));
+      optsEl.appendChild(b);
+    });
+    if(s.answered){
+      const fb = card.querySelector('.feedback');
+      fb.textContent = s.correct ? 'Correct.' : 'Not quite. This question will come back at the end.';
+      fb.classList.add(s.correct?'good':'bad');
+    }
+    root.appendChild(card);
+  });
+  updateScore();
+  bindBulbs();
+}
+
+function answer(i,j){
+  const s = state[i];
+  if(s.answered) return;
+  s.answered = true;
+  s.chosen = j;
+  s.correct = (j === QUESTIONS[i].a);
+  render();
+}
+
+function bindBulbs(){
+  document.querySelectorAll('[data-bulb]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const i = +btn.dataset.bulb;
+      const card = btn.closest('.qcard');
+      const hint = card.querySelector('.hint');
+      const open = hint.hidden;
+      hint.hidden = !open;
+      hint.textContent = QUESTIONS[i].tip;
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+}
+
+function updateScore(){
+  const answered = state.filter(s=>s.answered).length;
+  const correct = state.filter(s=>s.answered && s.correct).length;
+  document.getElementById('score').textContent = `Score: ${correct} / ${QUESTIONS.length} (answered ${answered})`;
+  const res = document.getElementById('result');
+  if(answered !== QUESTIONS.length){ res.innerHTML=''; return; }
+  const wrong = QUESTIONS.map((_,i)=>i).filter(i=>state[i].answered && !state[i].correct);
+  if(wrong.length === 0){
+    res.innerHTML = `<div class="result"><b>Perfect run.</b> You answered every question correctly.</div>`;
+  } else {
+    res.innerHTML = `<div class="result"><b>${wrong.length} question(s) to retry.</b> <button class="btn" id="retryBtn" type="button">Retry wrong answers</button></div>`;
+    document.getElementById('retryBtn').addEventListener('click', ()=>{
+      wrong.forEach(i=>{ state[i] = { answered:false, correct:null, chosen:-1, hintOpen:false }; });
+      activeIdx = wrong;
+      render();
+      document.getElementById('quiz').scrollIntoView({behavior:'smooth'});
+    });
+  }
+}
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  QUESTIONS.forEach((_,i)=>{ state[i] = { answered:false, correct:null, chosen:-1, hintOpen:false }; });
+  activeIdx = QUESTIONS.map((_,i)=>i);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
